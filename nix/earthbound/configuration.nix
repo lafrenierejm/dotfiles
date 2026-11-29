@@ -10,17 +10,10 @@
   ports,
   system,
   ...
-}: let
-  systemsLinuxCross = [
-    "aarch64-linux"
-    "armv6l-linux"
-    "armv7l-linux"
-    "loongarch64-linux"
-    "riscv64-linux"
-  ];
-in {
+}: {
   imports = [
     ../linux/audio.nix
+    ../linux/buildServer.nix
     ../linux/fileServer.nix
     ../linux/gpuAmd.nix
     ../linux/graphical.nix
@@ -44,10 +37,6 @@ in {
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 25;
   boot.loader.efi.canTouchEfiVariables = true;
-
-  # Enable cross-compilation for all Linux systems
-  boot.binfmt.emulatedSystems = systemsLinuxCross;
-  nix.settings.extra-platforms = systemsLinuxCross;
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -118,6 +107,7 @@ in {
     enable = true;
     transmission.rpcHostWhitelist = ["localhost" "earthbound.fin-alioth.ts.net"];
   };
+  services.buildServer.enable = true;
   services.gpuAmd.enable = true;
   services.mediaServer.enable = true;
 
