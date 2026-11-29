@@ -853,7 +853,7 @@ in {
 
     chromium = {
       enable = pkgs.stdenv.isLinux;
-      package = pkgs.ungoogled-chromium;
+      package = pkgsTrunk.ungoogled-chromium;
       commandLineArgs = ["--ozone-platform=wayland"];
       dictionaries = [pkgs.hunspellDictsChromium.en_US];
       extensions = [
