@@ -1080,7 +1080,7 @@ in {
 
     firefox = {
       enable = pkgs.stdenv.isLinux;
-      package = pkgs.firefox-bin;
+      package = pkgsTrunk.firefox-bin;
       profiles."personal.default" = {
         id = 0;
         name = "personal";
