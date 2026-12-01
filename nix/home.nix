@@ -1304,6 +1304,7 @@ in {
         "i-*" = {
           ProxyCommand = ''sh -c "aws ec2-instance-connect send-ssh-public-key --instance-id %h --instance-os-user %r --ssh-public-key \"$(cat ~/.ssh/id_ed25519.pub)\" >/dev/null && aws ssm start-session --target %h --document-name AWS-StartSSHSession --parameters portNumber=%p"'';
           User = "ec2-user";
+          WarnWeakCrypto = "no";
         };
       };
     };
