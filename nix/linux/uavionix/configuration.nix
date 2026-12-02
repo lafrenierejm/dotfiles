@@ -14,6 +14,9 @@
     ../tailscale.nix
   ];
 
+  # Credentials for reading from the private S3 binary cache.
+  systemd.services.nix-daemon.environment.AWS_SHARED_CREDENTIALS_FILE = config.age.secrets.s3-aws-credentials.path;
+
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 25;

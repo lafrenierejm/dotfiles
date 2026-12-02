@@ -124,10 +124,15 @@ in (lib.attrsets.mergeAttrsList [
     ids.gids.nixbld = 30000;
 
     nix.settings.ssl-cert-file = caBundlePath;
-    launchd.daemons."org.nixos.nix-daemon".serviceConfig.EnvironmentVariables = {
-      GIT_SSL_CAINFO = caBundlePath;
-      NIX_SSL_CERT_FILE = caBundlePath;
-    };
+    launchd.daemons."org.nixos.nix-daemon".serviceConfig.EnvironmentVariables =
+      {
+        GIT_SSL_CAINFO = caBundlePath;
+        NIX_SSL_CERT_FILE = caBundlePath;
+      }
+      // lib.attrsets.optionalAttrs (!personal) {
+        # Credentials for reading from the private S3 binary cache.
+        AWS_SHARED_CREDENTIALS_FILE = config.age.secrets.s3-aws-credentials.path;
+      };
 
     security.pam.services.sudo_local.touchIdAuth = personal;
     services = {

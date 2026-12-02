@@ -1,1 +1,2 @@
+*.age binary
 *.key filter=git-crypt diff=git-crypt

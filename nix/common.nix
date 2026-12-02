@@ -7,9 +7,27 @@
   system,
   userName,
   ...
-}: {
+}: let
+  s3CacheBucket = "avn-nix-cache-235279000341";
+  s3Cache = {
+    url = "s3://${s3CacheBucket}?region=us-east-1";
+    publicKey = "${s3CacheBucket}:LYipB08HgcgUcAi1wUtuH9mlmioYJOYKmPGiG8AaVSU=";
+  };
+in {
   age.secrets.cachix-auth = {
     file = ./secrets/cachix-auth.age;
+    mode = "440";
+    owner = "root";
+    group = "nixbld";
+  };
+  age.secrets.s3-binary-cache = lib.mkIf (!personal) {
+    file = ./linux/uavionix/s3-binary-cache.age;
+    mode = "440";
+    owner = "root";
+    group = "nixbld";
+  };
+  age.secrets.s3-aws-credentials = lib.mkIf (!personal) {
+    file = ./linux/uavionix/s3-aws-credentials.age;
     mode = "440";
     owner = "root";
     group = "nixbld";
@@ -31,14 +49,22 @@
       {
         auto-optimise-store = true; # detect and replace identical files in store with hard links
         experimental-features = "nix-command flakes";
-        substituters = [
-          "https://nix-community.cachix.org"
-          "https://lafrenierejm.cachix.org"
-        ];
-        trusted-public-keys = [
-          "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-          "lafrenierejm.cachix.org-1:I0CTtIze4k7s1kvHtnP04rMfnmT0qSToc0zMqJ80eNg="
-        ];
+        substituters =
+          [
+            "https://nix-community.cachix.org"
+            "https://lafrenierejm.cachix.org"
+          ]
+          ++ lib.optionals (!personal) [
+            s3Cache.url
+          ];
+        trusted-public-keys =
+          [
+            "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+            "lafrenierejm.cachix.org-1:I0CTtIze4k7s1kvHtnP04rMfnmT0qSToc0zMqJ80eNg="
+          ]
+          ++ lib.optionals (!personal) [
+            s3Cache.publicKey
+          ];
         trusted-users = [userName];
       }
       // lib.attrsets.optionalAttrs personal {
@@ -49,6 +75,18 @@
             CACHIX_AUTH_TOKEN_FILE = config.age.secrets.cachix-auth.path;
           };
           text = builtins.readFile ./cachix-push.sh;
+        });
+      }
+      // lib.attrsets.optionalAttrs (!personal) {
+        post-build-hook = lib.getExe (pkgs.writeShellApplication {
+          name = "s3-push";
+          runtimeInputs = [config.nix.package];
+          runtimeEnv = {
+            S3_CACHE_URL = s3Cache.url;
+            AWS_SHARED_CREDENTIALS_FILE = config.age.secrets.s3-aws-credentials.path;
+            S3_SECRET_KEY_FILE = config.age.secrets.s3-binary-cache.path;
+          };
+          text = builtins.readFile ./s3-push.sh;
         });
       };
 
