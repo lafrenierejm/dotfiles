@@ -7218,7 +7218,70 @@ Prettier's CLI be used via the /Reformatter/ package to automatically format YAM
    (agent-shell-anthropic-make-claude-code-config)
    ;; Use interactive login for Claude.
    agent-shell-anthropic-authentication
-   (agent-shell-anthropic-make-authentication :login t)))
+   (agent-shell-anthropic-make-authentication :login t))
+  (defun agent-shell--mode-line-format ()
+    "Return `agent-shell''s mode-line format.
+
+Typically includes the container indicator, model, session mode and activity
+or nil if unavailable.
+
+For example: \" ⧉ / Sonnet / Accept Edits ░░░ \".
+Shows \" ⧉\" when a command prefix is used."
+    (when-let* (((derived-mode-p 'agent-shell-mode))
+                ((memq agent-shell-header-style '(none nil))))
+      (concat (when agent-shell-command-prefix
+                (propertize " ⧉ /"
+                            'face 'agent-shell-container-indicator
+                            'help-echo "Running in container"))
+              (when-let* ((model-name (or (map-elt (seq-find (lambda (model)
+                                                               (string= (map-elt model :model-id)
+                                                                        (agent-shell--current-model-id (agent-shell--state))))
+                                                             (agent-shell--get-available-models (agent-shell--state)))
+                                                   :name)
+                                          (agent-shell--current-model-id (agent-shell--state)))))
+                (concat " " (propertize model-name
+                                        'face 'agent-shell-model
+                                        'help-echo (concat "Open LLM model menu "
+                                                           (propertize (key-description (where-is-internal
+                                                                                         'agent-shell-set-session-model
+                                                                                         agent-shell-mode-map t))
+                                                                       'face 'agent-shell-key-binding))
+                                        'mouse-face 'mode-line-highlight
+                                        'local-map (let ((map (make-sparse-keymap)))
+                                                     (define-key map [mode-line mouse-1]
+                                                       (agent-shell--mode-line-model-menu))
+                                                     map))))
+              (when-let* ((thought-level-name (agent-shell-get-thought-level-name (agent-shell--state))))
+                (concat " / " (propertize thought-level-name
+                                          'face 'agent-shell-thought-level
+                                          'help-echo (concat "Open thought level menu "
+                                                             (propertize (key-description (where-is-internal
+                                                                                           'agent-shell-set-session-thought-level
+                                                                                           agent-shell-mode-map t))
+                                                                         'face 'agent-shell-key-binding))
+                                          'mouse-face 'mode-line-highlight
+                                          'local-map (let ((map (make-sparse-keymap)))
+                                                       (define-key map [mode-line mouse-1]
+                                                         (agent-shell--mode-line-thought-level-menu))
+                                                       map))))
+              (when-let* ((mode-name (agent-shell--resolve-session-mode-name
+                                      (agent-shell--current-mode-id (agent-shell--state))
+                                      (agent-shell--get-available-modes (agent-shell--state)))))
+                (concat " / " (propertize mode-name
+                                          'face 'agent-shell-session-mode
+                                          'help-echo (concat "Open session mode menu "
+                                                             (propertize (key-description (where-is-internal
+                                                                                           'agent-shell-set-session-mode
+                                                                                           agent-shell-mode-map t))
+                                                                         'face 'agent-shell-key-binding))
+                                          'mouse-face 'mode-line-highlight
+                                          'local-map (let ((map (make-sparse-keymap)))
+                                                       (define-key map [mode-line mouse-1]
+                                                         (agent-shell--mode-line-mode-menu))
+                                                       map))))
+              (when-let* ((indicator (agent-shell--context-usage-indicator)))
+                (concat " / " indicator))
+              (agent-shell--busy-indicator-frame)))))
 #+end_src
 
 *** Agent Shell Ediff
