@@ -2,7 +2,7 @@
   description = "Joseph LaFreniere (lafrenierejm)'s dotfiles";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixpkgs-26.05-darwin/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     nixpkgs-trunk.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     agenix.url = "github:ryantm/agenix";
     bun-overlay = {
@@ -18,7 +18,7 @@
       flake = false;
     };
     darwin = {
-      url = "github:lnl7/nix-darwin/nix-darwin-26.05";
+      url = "github:lnl7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     desktoppr = {
@@ -91,7 +91,7 @@
       flake = false;
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lieer = {
@@ -307,7 +307,8 @@
               extraModules = [];
             };
           };
-        in (builtins.mapAttrs
+        in
+          builtins.mapAttrs
           (host: values: (inputs.darwin.lib.darwinSystem {
             inherit system;
             modules = pkgs.lib.lists.flatten [
@@ -344,7 +345,7 @@
               inherit (values) personal userName hostname;
             };
           }))
-          hosts);
+          hosts;
 
         nixosConfigurations = let
           system = "x86_64-linux";
@@ -386,7 +387,8 @@
               ];
             };
           };
-        in (builtins.mapAttrs
+        in
+          builtins.mapAttrs
           (host: values: (inputs.nixpkgs.lib.nixosSystem {
             inherit system;
             modules = pkgs.lib.lists.flatten [
@@ -449,7 +451,7 @@
               inherit (values) personal userName hostname;
             };
           }))
-          hosts);
+          hosts;
       };
     };
 }

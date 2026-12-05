@@ -5,6 +5,7 @@
 !/.editorconfig
 !/.git-crypt/
 !/.typos.toml
+!/statix.toml
 !/LICENSE
 !/README.md
 !/X11/

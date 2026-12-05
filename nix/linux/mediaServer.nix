@@ -36,7 +36,7 @@ in {
     };
     environment.systemPackages = with pkgs; [
       (jellyfin-ffmpeg.override {
-        ffmpeg_7-full = ffmpeg_7-full.override {
+        ffmpeg_8-full = ffmpeg_8-full.override {
           withUnfree = true;
           withOpengl = true;
         };
@@ -85,10 +85,10 @@ in {
 
     services.avahi = {
       enable = true;
-      publish = {
-        enable = true;
-        addresses = true;
-        workstation = true;
+      settings.publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+        publish-workstation = true;
       };
     };
 

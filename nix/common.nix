@@ -48,7 +48,7 @@ in {
     settings =
       {
         auto-optimise-store = true; # detect and replace identical files in store with hard links
-        experimental-features = "nix-command flakes";
+        experimental-features = ["nix-command" "flakes"];
         substituters =
           [
             "https://nix-community.cachix.org"
@@ -95,7 +95,7 @@ in {
         automatic = true;
         options = "--delete-older-than 30d";
       }
-      // (lib.attrsets.optionalAttrs pkgs.stdenv.isLinux {
+      // (lib.attrsets.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         randomizedDelaySec = "14m";
       });
   };
@@ -134,7 +134,7 @@ in {
     # https://emudhra.we-have-a-problem.com/
     "Comodo AAA Services root"
   ];
-  security.sudo = lib.attrsets.optionalAttrs pkgs.stdenv.isLinux {
+  security.sudo = lib.attrsets.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
     extraRules = [
       {
         users = [userName];

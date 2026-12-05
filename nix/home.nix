@@ -14,7 +14,7 @@
 }: let
   system = pkgs.stdenv.hostPlatform.system;
   homeDirectory =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then "/Users/${userName}"
     else "/home/${userName}";
   # Backgrounds of Ghostty's "Apple System Colors" themes.
@@ -23,11 +23,11 @@
     dark = "1e1e1e";
   };
   pinentryPkg =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then pkgs.pinentry_mac
     else pkgs.pinentry-gnome3;
   pinentryBin =
-    if pkgs.stdenv.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then "${pinentryPkg}/Applications/pinentry-mac.app/Contents/MacOS/pinentry-mac"
     else "${pinentryPkg}/bin/pinentry";
   # Expose a pinned bun release as `bun-<minor>` so multiple versions can coexist on `PATH`.
@@ -99,7 +99,7 @@ in {
             default-cache-ttl-ssh = 7200;
           });
       }
-      // lib.attrsets.optionalAttrs pkgs.stdenv.isDarwin {
+      // lib.attrsets.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         "Library/Application Support/vale/.vale.ini".source = ../vale/.vale.ini;
       };
     packages = lib.lists.flatten [
@@ -110,7 +110,7 @@ in {
         inputs.senbreak.packages."${system}".default
       ]
       (with pkgs; [
-        (aspellWithDicts (aspellDicts: (with aspellDicts; [en en-computers])))
+        (aspellWithDicts (aspellDicts: (with aspellDicts; [en])))
         atool
         aws-sso-creds
         awscli2
@@ -186,7 +186,7 @@ in {
       ])
       (lib.lists.optionals personal [
         pkgs.imagemagick
-        (lib.lists.optionals pkgs.stdenv.isLinux (with pkgs; [
+        (lib.lists.optionals pkgs.stdenv.hostPlatform.isLinux (with pkgs; [
           feishin
           ffmpeg-headless
           inkscape
@@ -195,11 +195,11 @@ in {
           signal-desktop
           transmission_4-gtk
         ]))
-        (lib.lists.optionals pkgs.stdenv.isDarwin (with pkgs; [
+        (lib.lists.optionals pkgs.stdenv.hostPlatform.isDarwin (with pkgs; [
           skhd
         ]))
       ])
-      (lib.lists.optionals pkgs.stdenv.isLinux (with pkgs; [
+      (lib.lists.optionals pkgs.stdenv.hostPlatform.isLinux (with pkgs; [
         dconf2nix
         mpv
         pavucontrol
@@ -243,7 +243,7 @@ in {
         la = "eza --long --git --group --time-style=long-iso --all";
         ll = "eza --long --git --group --time-style=long-iso";
       }
-      (lib.attrsets.optionalAttrs pkgs.stdenv.isDarwin {
+      (lib.attrsets.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         emacs = "${config.programs.emacs.package}/Applications/Emacs.app/Contents/MacOS/Emacs";
       })
     ];
@@ -381,7 +381,7 @@ in {
         ];
       # Many tools ignore XDG on macOS in favor of `~/Library/Caches`.
       platformCache = darwinName: xdgName:
-        if pkgs.stdenv.isDarwin
+        if pkgs.stdenv.hostPlatform.isDarwin
         then "~/Library/Caches/${darwinName}"
         else "${config.xdg.cacheHome}/${xdgName}";
       cachePaths = lib.lists.flatten [
@@ -417,7 +417,7 @@ in {
           (platformCache "Yarn" "yarn")
           (platformCache "pnpm" "pnpm")
           (
-            if pkgs.stdenv.isDarwin
+            if pkgs.stdenv.hostPlatform.isDarwin
             then "~/Library/pnpm/store"
             else "${config.xdg.dataHome}/pnpm/store"
           )
@@ -462,7 +462,7 @@ in {
         sourceDirectories
         ++ cachePaths
         ++ ["/nix/store/" "~/.aws/config" "~/.nix-defexpr/" "${gpgHome}/"]
-        ++ lib.lists.optionals pkgs.stdenv.isDarwin [
+        ++ lib.lists.optionals pkgs.stdenv.hostPlatform.isDarwin [
           "~/Library/Application Support/com.apple.wallpaper/" # wallpaper store
           "~/Library/LaunchAgents/" # generated plists for launchd agent
           "~/Library/Logs/" # launchd agents write logs here
@@ -545,7 +545,7 @@ in {
               ]
               # Read-only launchd/plist inspection.
               # Mutating subcommands (`kickstart`, `bootout`, ...) are deliberately omitted.
-              (lib.lists.optionals pkgs.stdenv.isDarwin [
+              (lib.lists.optionals pkgs.stdenv.hostPlatform.isDarwin [
                 "launchctl list"
                 "launchctl print"
                 # The unified log is unscoped otherwise, so pin to launchd's subsystem.
@@ -776,14 +776,14 @@ in {
       # On Linux the sandbox filters sockets with seccomp, which cannot match
       # paths, so `allowUnixSockets` is ignored and creating any Unix socket
       # (e.g. `nix eval`) fails unless `allowAllUnixSockets` is set.
-      settings.sandbox.network.allowAllUnixSockets = pkgs.stdenv.isLinux;
+      settings.sandbox.network.allowAllUnixSockets = pkgs.stdenv.hostPlatform.isLinux;
       # Allow sandboxed commands to connect to the Nix daemon and (on macOS,
       # where the socket lives in `~/.gnupg`) to `gpg-agent` for commit signing.
       settings.sandbox.network.allowUnixSockets =
         ["/nix/var/nix/daemon-socket/socket"]
-        ++ lib.lists.optional pkgs.stdenv.isDarwin gpgSocket;
+        ++ lib.lists.optional pkgs.stdenv.hostPlatform.isDarwin gpgSocket;
       # On macOS, Go-based CLIs otherwise fail TLS verification under Seatbelt with `x509: OSStatus -26276`.
-      settings.sandbox.enableWeakerNetworkIsolation = pkgs.stdenv.isDarwin;
+      settings.sandbox.enableWeakerNetworkIsolation = pkgs.stdenv.hostPlatform.isDarwin;
       # Each domain is allowed along with all of its subdomains.
       settings.sandbox.network.allowedDomains =
         lib.lists.concatMap
@@ -852,7 +852,7 @@ in {
     };
 
     chromium = {
-      enable = pkgs.stdenv.isLinux;
+      enable = pkgs.stdenv.hostPlatform.isLinux;
       package = pkgsTrunk.ungoogled-chromium;
       commandLineArgs = ["--ozone-platform=wayland"];
       dictionaries = [pkgs.hunspellDictsChromium.en_US];
@@ -884,12 +884,12 @@ in {
               !(lib.hasSuffix "fix-off-by-one-mistake-80851-CVE-2026-6861.patch"
                 (builtins.baseNameOf p)))
             (old.patches or []))
-          ++ (lib.lists.optionals pkgs.stdenv.isDarwin (
+          ++ (lib.lists.optionals pkgs.stdenv.hostPlatform.isDarwin (
             map
             (patchFilename: inputs.emacs-plus + "/patches/${patchFilename}")
             ["emacs-31/system-appearance.patch"]
           ))
-          ++ (lib.lists.optionals pkgs.stdenv.isLinux [
+          ++ (lib.lists.optionals pkgs.stdenv.hostPlatform.isLinux [
             ./patches/emacs-pgtk-named-cursors.patch
           ]);
         # Put the custom icon in the Emacs that actually runs.  The
@@ -899,7 +899,7 @@ in {
         # switchers show for the running process.
         postInstall =
           (old.postInstall or "")
-          + lib.optionalString pkgs.stdenv.isDarwin ''
+          + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
             resources="$out/Applications/Emacs.app/Contents/Resources"
             install -m644 ${inputs.emacs-icons}/Resources/Emacs.icns "$resources/Emacs.icns"
             install -m644 ${inputs.emacs-icons}/Resources/Assets.car "$resources/Assets.car"
@@ -1070,7 +1070,7 @@ in {
         evil-ghostel = (pkgsTrunk.emacsPackagesFor pkgs.emacs-git-pgtk).evil-ghostel.overrideAttrs {
           src = self.ghostel.src;
         };
-        ghostel = (pkgsTrunk.emacsPackagesFor pkgs.emacs-git-pgtk).ghostel;
+        inherit (pkgsTrunk.emacsPackagesFor pkgs.emacs-git-pgtk) ghostel;
         magit = self.melpaPackages.magit;
         projectile = self.melpaPackages.projectile;
         shell-maker = self.melpaPackages.shell-maker;
@@ -1079,7 +1079,7 @@ in {
     };
 
     firefox = {
-      enable = pkgs.stdenv.isLinux;
+      enable = pkgs.stdenv.hostPlatform.isLinux;
       package = pkgsTrunk.firefox-bin;
       profiles."personal.default" = {
         id = 0;
@@ -1103,7 +1103,7 @@ in {
     };
 
     ghostty = {
-      enable = pkgs.stdenv.isLinux;
+      enable = pkgs.stdenv.hostPlatform.isLinux;
       enableBashIntegration = true;
       enableFishIntegration = true;
       enableZshIntegration = true;
@@ -1327,7 +1327,7 @@ in {
 
   services = {
     emacs = {
-      enable = pkgs.stdenv.isLinux;
+      enable = pkgs.stdenv.hostPlatform.isLinux;
       client.enable = true;
       client.arguments = ["--create-frame"];
       defaultEditor = true;
@@ -1414,7 +1414,7 @@ in {
       # Set a solid desktop color that follows the system appearance.
       # The appearance lives in the global preferences plist, so launchd re-runs
       # this whenever that file changes (covering both manual and automatic switches).
-      enable = pkgs.stdenv.isDarwin;
+      enable = pkgs.stdenv.hostPlatform.isDarwin;
       config = {
         ProgramArguments = [
           (lib.getExe (pkgs.writeShellApplication {

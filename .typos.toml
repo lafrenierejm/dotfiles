@@ -3,10 +3,14 @@ extend-exclude = ["*.age", "*.crypt"]
 ignore-vcs = true
 
 [default]
-extend-ignore-re = [".*sha256 = \".*\""]
+extend-ignore-re = [
+  ".*sha256 = \".*\"",
+  "[0-9A-F]{4}( +[0-9A-F]{4}){9}", # GPG fingerprints
+]
 
 [default.extend-words]
 Sur = "Sur"
 airborn = "airborn"
 crypted = "crypted"
+debbugs = "debbugs"
 edn = "edn"
