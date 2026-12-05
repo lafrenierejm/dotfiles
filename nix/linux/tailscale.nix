@@ -16,7 +16,7 @@
       "--exit-node-allow-lan-access=true"
       "--accept-dns=true"
       (lib.lists.optionals personal [
-        "--exit-node=us-mia-wg-003.mullvad.ts.net"
+        "--exit-node=us-dal-wg-705.mullvad.ts.net."
       ])
     ];
     # Let this user run `tailscale` commands without sudo.
