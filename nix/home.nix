@@ -1229,6 +1229,7 @@ in {
 
     nushell = {
       enable = true;
+      loadSessionVariables = true;
       settings = {
         completions.external = {
           enable = true;
