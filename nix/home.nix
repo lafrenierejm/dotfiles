@@ -45,7 +45,9 @@
     '';
   vcIgnores = let
     parseGitignore = file:
-      lib.filter (line: line != "" && !(lib.hasPrefix "#" line))
+      lib.filter
+      (line:
+        (line != "") && !(lib.hasPrefix "#" line) && !(lib.hasPrefix "/server" line))
       (lib.splitString "\n" (lib.readFile (inputs.gitignore-collection + file)));
   in
     lib.lists.flatten [
