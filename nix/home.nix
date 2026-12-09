@@ -1435,6 +1435,10 @@ in {
         };
         RunAtLoad = true;
         WatchPaths = ["${homeDirectory}/Library/Preferences/.GlobalPreferences.plist"];
+        # Fallback: a scheduled appearance change while the laptop sleeps can be
+        # missed by `WatchPaths`.  Interval jobs fire shortly after wake, and the
+        # script is a no-op when the wallpaper is already correct.
+        StartInterval = 300;
         StandardOutPath = "${homeDirectory}/Library/Logs/${solidWallpaper}.log";
         StandardErrorPath = "${homeDirectory}/Library/Logs/${solidWallpaper}.log";
       };

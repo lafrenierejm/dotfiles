@@ -11,6 +11,12 @@ else
 	image=$IMAGE_LIGHT
 fi
 
+# This also runs on a timer (to catch appearance changes missed during sleep),
+# so do nothing when the wallpaper is already correct.
+if [ "$(desktoppr picture 2>/dev/null || true)" = "$image" ]; then
+	exit 0
+fi
+
 echo "$(date -Is) style=$(/usr/bin/defaults read -g AppleInterfaceStyle 2>/dev/null || echo Light) image=$image"
 desktoppr scale fill
 # `--all-spaces` also copies the new picture to every other Space in the wallpaper store.
