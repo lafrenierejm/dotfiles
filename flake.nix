@@ -136,6 +136,10 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs-trunk";
     };
+    yabai = {
+      url = "github:lafrenierejm/yabai/macos-27";
+      flake = false;
+    };
   };
 
   outputs = inputs:
@@ -274,6 +278,15 @@
               '';
             });
             skhd = prev.callPackage ./nix/pkgs/skhd-zig/package.nix {};
+            # Build yabai from the `macos-27` branch of a personal fork: upstream
+            # master plus the scripting-addition changes from
+            # https://github.com/thienel/yabai/commit/e30b45e (space focus
+            # silently no-ops on macOS 27 without them). Drop once upstream
+            # releases a fix. Update with `nix flake update yabai`. `version` is left alone since the branch still
+            # reports 7.1.25 (needed by versionCheckHook).
+            yabai = prev.yabai.overrideAttrs (old: {
+              src = inputs.yabai;
+            });
             whitesur-combined = prev.callPackage ./nix/pkgs/whitesur-combined.nix {};
           })
         ];
