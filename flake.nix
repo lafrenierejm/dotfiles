@@ -273,6 +273,7 @@
                                  'inner_radius.map(|r| if r == 0 { 0 } else { r + thickness })'
               '';
             });
+            skhd = prev.callPackage ./nix/pkgs/skhd-zig/package.nix {};
             whitesur-combined = prev.callPackage ./nix/pkgs/whitesur-combined.nix {};
           })
         ];

@@ -143,6 +143,14 @@ in
           enableScriptingAddition = true;
         };
       };
+      # On macOS 27 the scripting addition needs two `--load-sa` runs with a
+      # pause between them: the first installs the payload and restarts Dock,
+      # the second loads it. nix-darwin's daemon only runs it once.
+      launchd.daemons.yabai-sa.script = lib.mkIf personal (lib.mkForce ''
+        ${config.services.yabai.package}/bin/yabai --load-sa
+        sleep 3
+        ${config.services.yabai.package}/bin/yabai --load-sa
+      '');
       system.activationScripts.postActivation.text = lib.mkAfter ''
         # Build a CA bundle that includes System keychain certificates for Nix.
         mkdir -p /etc/nix
