@@ -208,7 +208,11 @@
             };
             end-of-file-fixer = {
               enable = true;
-              excludes = cosmicConfigFiles ++ nonplaintext;
+              excludes = pkgs.lib.lists.flatten [
+                cosmicConfigFiles
+                nonplaintext
+                "mutt/signature/*"
+              ];
             };
             ripsecrets = {
               enable = true;

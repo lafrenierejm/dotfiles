@@ -18,4 +18,3 @@ let b:strip_end_regex = '>*\s*'
 
 " allow a maximum of 2 trailing spaces
 let b:wstrip_trailing_max=2
-
