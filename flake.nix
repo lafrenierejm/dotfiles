@@ -17,6 +17,10 @@
       url = "github:cramt/nixconf";
       flake = false;
     };
+    cosmic-comp = {
+      url = "github:lafrenierejm/cosmic-comp/feature";
+      flake = false;
+    };
     darwin = {
       url = "github:lnl7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -264,6 +268,8 @@
             actionlint = prev.callPackage ./nix/pkgs/actionlint.nix {};
             claude-agent-acp = prev.callPackage ./nix/pkgs/claude-agent-acp.nix {};
             cosmic-comp = prev.cosmic-comp.overrideAttrs (old: {
+              src = inputs.cosmic-comp;
+              cargoHash = "sha256-qhZkQj2CV/BP/C5Ca6aOgk+DJ2fbP8m2lZ64jPvG6d8=";
               patches = (old.patches or []) ++ ["${inputs.cramt-nixconf}/patches/no_ssd.patch"];
               postPatch = ''
                 ${old.postPatch or ""}
@@ -271,10 +277,10 @@
                 # Set all animations to 1ms.
                 find src/shell -type f -name "*.rs" -exec sed -i 's/Duration::from_millis([0-9]\+)/Duration::from_millis(1)/g' {} \;
 
-                # Keep the active-window hint square when the window corner radius is 0.
-                substituteInPlace src/backend/render/mod.rs \
-                  --replace-fail 'inner_radius.map(|r| r + thickness)' \
-                                 'inner_radius.map(|r| if r == 0 { 0 } else { r + thickness })'
+                # # Keep the active-window hint square when the window corner radius is 0.
+                # substituteInPlace src/backend/render/mod.rs \
+                #   --replace-fail 'inner_radius.map(|r| r + thickness)' \
+                #                  'inner_radius.map(|r| if r == 0 { 0 } else { r + thickness })'
               '';
             });
             skhd = prev.callPackage ./nix/pkgs/skhd-zig/package.nix {};

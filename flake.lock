@@ -120,6 +120,23 @@
         "type": "github"
       }
     },
+    "cosmic-comp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796955428,
+        "narHash": "sha256-WlZT9iu5D8pHfM+vcRWUBDgx7l3vdL+473xfeUqpPEk=",
+        "owner": "lafrenierejm",
+        "repo": "cosmic-comp",
+        "rev": "a3fd6d4dbf9369729aa6feedf93f561c641245f9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lafrenierejm",
+        "ref": "feature",
+        "repo": "cosmic-comp",
+        "type": "github"
+      }
+    },
     "cramt-nixconf": {
       "flake": false,
       "locked": {
@@ -1295,6 +1312,7 @@
         "brew-src": "brew-src",
         "bun-overlay": "bun-overlay",
         "claude-code-nix": "claude-code-nix",
+        "cosmic-comp": "cosmic-comp",
         "cramt-nixconf": "cramt-nixconf",
         "darwin": "darwin",
         "desktoppr": "desktoppr",
