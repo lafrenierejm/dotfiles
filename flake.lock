@@ -874,11 +874,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1795981329,
-        "narHash": "sha256-oPRTwReviaYFkEvSh//6Kt5MdH7AUO73Dg0qBmsuj18=",
+        "lastModified": 1797198987,
+        "narHash": "sha256-3EEY2+6FkHUavPCQ+ResR6CFbRBALHOvoJsdYLXm67A=",
         "owner": "lafrenierejm",
         "repo": "lieer",
-        "rev": "ab99f0a60d9ee1d8aa1a85ca89f51a576cc80247",
+        "rev": "62b0a823d7db10b567e5110ac73bbc7c10cd7b5e",
         "type": "github"
       },
       "original": {
