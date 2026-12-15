@@ -1216,7 +1216,7 @@ in {
     };
 
     lieer = {
-      enable = personal;
+      enable = true;
       package = inputs.lieer.packages.${system}.lieer;
     };
 
@@ -1331,6 +1331,7 @@ in {
   };
 
   services = {
+    lieer.enable = pkgs.stdenv.hostPlatform.isLinux;
     emacs = {
       enable = pkgs.stdenv.hostPlatform.isLinux;
       client.enable = true;
@@ -1414,63 +1415,88 @@ in {
     wallpaperImage = name: color:
       pkgs.runCommand "wallpaper-${name}.png" {nativeBuildInputs = [pkgs.imagemagick];}
       "magick -size 1x1 xc:'#${color}' $out";
-  in {
-    ${solidWallpaper} = {
-      # Set a solid desktop color that follows the system appearance.
-      # The appearance lives in the global preferences plist, so launchd re-runs
-      # this whenever that file changes (covering both manual and automatic switches).
-      enable = pkgs.stdenv.hostPlatform.isDarwin;
-      config = {
-        ProgramArguments = [
-          (lib.getExe (pkgs.writeShellApplication {
-            name = solidWallpaper;
-            runtimeInputs = [
-              pkgs.coreutils
-              inputs.desktoppr.packages."${system}".desktoppr
-            ];
-            text = lib.readFile ./home/darwin/solid-wallpaper.sh;
-          }))
-        ];
-        EnvironmentVariables = {
-          IMAGE_DARK = "${wallpaperImage "dark" solidBackgroundColor.dark}";
-          IMAGE_LIGHT = "${wallpaperImage "light" solidBackgroundColor.light}";
+  in
+    {
+      ${solidWallpaper} = {
+        # Set a solid desktop color that follows the system appearance.
+        # The appearance lives in the global preferences plist, so launchd re-runs
+        # this whenever that file changes (covering both manual and automatic switches).
+        enable = pkgs.stdenv.hostPlatform.isDarwin;
+        config = {
+          ProgramArguments = [
+            (lib.getExe (pkgs.writeShellApplication {
+              name = solidWallpaper;
+              runtimeInputs = [
+                pkgs.coreutils
+                inputs.desktoppr.packages."${system}".desktoppr
+              ];
+              text = lib.readFile ./home/darwin/solid-wallpaper.sh;
+            }))
+          ];
+          EnvironmentVariables = {
+            IMAGE_DARK = "${wallpaperImage "dark" solidBackgroundColor.dark}";
+            IMAGE_LIGHT = "${wallpaperImage "light" solidBackgroundColor.light}";
+          };
+          RunAtLoad = true;
+          WatchPaths = ["${homeDirectory}/Library/Preferences/.GlobalPreferences.plist"];
+          # Fallback: a scheduled appearance change while the laptop sleeps can be
+          # missed by `WatchPaths`.  Interval jobs fire shortly after wake, and the
+          # script is a no-op when the wallpaper is already correct.
+          StartInterval = 120;
+          StandardOutPath = "${homeDirectory}/Library/Logs/${solidWallpaper}.log";
+          StandardErrorPath = "${homeDirectory}/Library/Logs/${solidWallpaper}.log";
         };
-        RunAtLoad = true;
-        WatchPaths = ["${homeDirectory}/Library/Preferences/.GlobalPreferences.plist"];
-        # Fallback: a scheduled appearance change while the laptop sleeps can be
-        # missed by `WatchPaths`.  Interval jobs fire shortly after wake, and the
-        # script is a no-op when the wallpaper is already correct.
-        StartInterval = 300;
-        StandardOutPath = "${homeDirectory}/Library/Logs/${solidWallpaper}.log";
-        StandardErrorPath = "${homeDirectory}/Library/Logs/${solidWallpaper}.log";
       };
-    };
-    ${nixTarballCacheRepack} = {
-      # Periodically repack the tarball cache.
-      # Use a multi-pack-file index for more locality for file lookups.
-      # Source: https://discourse.nixos.org/t/snappier-tarball-fetches-with-nix/79994
-      # Upstream PR: https://github.com/NixOS/nix/pull/16427
-      enable = true;
-      config = {
-        ProgramArguments = [
-          (toString (pkgs.writeShellScript nixTarballCacheRepack ''
-            set -eu
-            cd ${config.xdg.cacheHome}/nix/tarball-cache-v2
-            ${pkgs.git}/bin/git multi-pack-index write
-            ${pkgs.git}/bin/git multi-pack-index repack --batch-size 1024m
-            ${pkgs.git}/bin/git multi-pack-index expire
-          ''))
-        ];
-        StartCalendarInterval = [
-          {
-            Hour = 0;
-            Minute = 0;
-          } # daily at midnight
-        ];
-        RunAtLoad = false;
-        StandardOutPath = "${homeDirectory}/Library/Logs/${nixTarballCacheRepack}.log";
-        StandardErrorPath = "${homeDirectory}/Library/Logs/${nixTarballCacheRepack}.log";
+      ${nixTarballCacheRepack} = {
+        # Periodically repack the tarball cache.
+        # Use a multi-pack-file index for more locality for file lookups.
+        # Source: https://discourse.nixos.org/t/snappier-tarball-fetches-with-nix/79994
+        # Upstream PR: https://github.com/NixOS/nix/pull/16427
+        enable = true;
+        config = {
+          ProgramArguments = [
+            (toString (pkgs.writeShellScript nixTarballCacheRepack ''
+              set -eu
+              cd ${config.xdg.cacheHome}/nix/tarball-cache-v2
+              ${pkgs.git}/bin/git multi-pack-index write
+              ${pkgs.git}/bin/git multi-pack-index repack --batch-size 1024m
+              ${pkgs.git}/bin/git multi-pack-index expire
+            ''))
+          ];
+          StartCalendarInterval = [
+            {
+              Hour = 0;
+              Minute = 0;
+            } # daily at midnight
+          ];
+          RunAtLoad = false;
+          StandardOutPath = "${homeDirectory}/Library/Logs/${nixTarballCacheRepack}.log";
+          StandardErrorPath = "${homeDirectory}/Library/Logs/${nixTarballCacheRepack}.log";
+        };
       };
-    };
-  };
+    }
+    // (
+      # One agent per mail account that syncs via lieer.
+      # Requires a one-time interactive `gmi auth` in each account's maildir.
+      # A run that fails while offline is simply retried at the next interval.
+      lib.attrsets.mapAttrs'
+      (accountName: account:
+        lib.attrsets.nameValuePair "lieer-sync-${accountName}" {
+          enable = true;
+          config = {
+            ProgramArguments = [
+              "${config.programs.lieer.package}/bin/gmi"
+              "sync"
+            ];
+            WorkingDirectory = account.maildir.absPath;
+            ProcessType = "Background";
+            StartInterval = 300;
+            StandardOutPath = "${homeDirectory}/Library/Logs/lieer-sync/${accountName}.log";
+            StandardErrorPath = "${homeDirectory}/Library/Logs/lieer-sync/${accountName}.log";
+          };
+        })
+      (lib.attrsets.filterAttrs
+        (_: account: account.lieer.enable && account.lieer.sync.enable)
+        config.accounts.email.accounts)
+    );
 }
