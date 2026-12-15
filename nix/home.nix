@@ -264,53 +264,69 @@ in {
           realName
         ];
       };
-    in {
-      "xyz.lafreniere" = let
-        domain = "fastmail.com";
-        userName = "lafrenierejm@${domain}";
-      in {
-        inherit signature realName userName;
-        address = "git@lafreniere.xyz";
-        flavor = "fastmail.com";
-        mujmap = {
-          enable = true;
-          notmuchSetupWarning = true;
-          settings = {
-            auto_create_new_mailboxes = true;
-            session_url = "https://api.${domain}/jmap/session";
+    in
+      lib.attrsets.optionalAttrs personal {
+        "xyz.lafreniere" = let
+          domain = "fastmail.com";
+          userName = "lafrenierejm@${domain}";
+        in {
+          inherit signature realName userName;
+          address = "git@lafreniere.xyz";
+          flavor = "fastmail.com";
+          mujmap = {
+            enable = true;
+            notmuchSetupWarning = true;
+            settings = {
+              auto_create_new_mailboxes = true;
+              session_url = "https://api.${domain}/jmap/session";
+            };
           };
+          passwordCommand = [
+            "rbw"
+            "get"
+            "--field"
+            "api_mujmap"
+            "${domain}/${userName}"
+          ];
+          notmuch.enable = true;
+          primary = true;
         };
-        passwordCommand = [
-          "rbw"
-          "get"
-          "--field"
-          "api_mujmap"
-          "${domain}/${userName}"
-        ];
-        notmuch.enable = true;
-        primary = true;
-      };
-      "com.gmail" = let
-        address = "lafrenierejm@gmail.com";
-      in {
-        inherit address signature realName;
-        userName = address;
-        flavor = "gmail.com";
-        lieer = {
-          enable = true;
-          notmuchSetupWarning = true;
-          sync.enable = true;
+        "com.gmail+lafrenierejm" = let
+          address = "lafrenierejm@gmail.com";
+        in {
+          inherit address signature realName;
+          userName = address;
+          flavor = "gmail.com";
+          lieer = {
+            enable = true;
+            notmuchSetupWarning = true;
+            sync.enable = true;
+          };
+          passwordCommand = [
+            "rbw"
+            "get"
+            "--field"
+            "api_gmail"
+            "cloud.google.com/${address}/lieer"
+          ];
+          notmuch.enable = true;
         };
-        passwordCommand = [
-          "rbw"
-          "get"
-          "--field"
-          "api_gmail"
-          "cloud.google.com/${address}/lieer"
-        ];
-        notmuch.enable = true;
+      }
+      // lib.attrsets.optionalAttrs (!personal) {
+        "com.uavionix" = let
+          address = "joseph.lafreniere@uavionix.com";
+        in {
+          inherit address signature realName;
+          userName = address;
+          flavor = "gmail.com";
+          lieer = {
+            enable = true;
+            notmuchSetupWarning = true;
+            sync.enable = true;
+          };
+          notmuch.enable = true;
+        };
       };
-    };
   };
 
   programs = {
