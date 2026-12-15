@@ -142,7 +142,6 @@ in {
         jaq
         jotdown
         mosh
-        mu
         opentofu
         pre-commit
         python3
