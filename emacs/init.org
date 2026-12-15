@@ -7509,10 +7509,20 @@ A minor-mode menu for the mode line.
   :general
   (:keymaps 'frames-only-mode-mode-map
    "s-o" #'delete-other-frames
-   "s-x" #'delete-frame)
+   "s-x" #'frame/lafrenierejm/delete-frame)
+
+  ;; Inform the bytecode compiler of the following interactive functions.
+  :commands frame/lafrenierejm/delete-frame
 
   :config
-  (frames-only-mode))
+  (frames-only-mode)
+  (defun frame/lafrenierejm/delete-frame ()
+    "Focus yabai's most recent window, then delete the selected frame."
+    (interactive)
+    (when (and (eq system-type 'darwin) (executable-find "yabai"))
+      ;; Destination 0 discards output and does not wait for yabai.
+      (call-process "yabai" nil 0 nil "-m" "window" "--focus" "recent"))
+    (delete-frame)))
 #+end_src
 
 ** Window
