@@ -5017,75 +5017,13 @@ If =aspell= is not available, disable Ispell.
 :END:
 
 ** Email
-*** /mu4e/
-
-#+begin_src emacs-lisp
-(use-package mu4e
-  ;; Load `mu4e' after the following packages.
-  :after s
-
-  ;; Inform the bytecode compiler of the following functions.
-  :commands (mu4e-choose-msmtp-account mu4e-show-trailing-whitespace)
-
-  ;; Apply the following variable customizations.
-  :custom
-  <<mu4e/custom>>
-
-  ;; Add the following, non-autoloading hooks.
-  :gfhook
-  <<mu4e/gfhook>>
-
-  ;; Add keybindings according to the following alist.
-  :bind
-  (("C-x m" . mu4e-compose-new))
-
-  ;; Evaluate the following code after loading this package.
-  :config
-  <<mu4e/config>>)
-#+end_src
-
-**** Variable Customizations
-:PROPERTIES:
-:HEADER-ARGS+: :noweb-ref mu4e/custom
-:END:
-
-Use ISO-esque timestamps for ~:human-date~.
-
-#+begin_src emacs-lisp
-(mu4e-headers-date-format "%Y-%m-%d %H:%M")
-#+end_src
-
-***** Sending
-#+begin_src emacs-lisp
-(message-sendmail-envelope-from 'header "Use the value from the mail's header as the FROM field.")
-#+end_src
-
-#+begin_src emacs-lisp
-(message-kill-buffer-on-exit t "Close the message buffer after sending its message.")
-#+end_src
-
-**** Non-Autoloading Hooks
-:PROPERTIES:
-:HEADER-ARGS+: :noweb-ref mu4e/gfhook
-:END:
-
-Show trailing whitespace when composing mail.
-#+begin_src emacs-lisp
-('mu4e-compose-mode-hook #'mu4e-show-trailing-whitespace)
-#+end_src
-
-Specify the SMTP account to use before sending mail.
-#+begin_src emacs-lisp
-('message-send-mail-hook #'mu4e-choose-msmtp-account)
-#+end_src
-
 *** Message
 
 #+begin_src emacs-lisp
 (use-package message
-
-  ;; Load this package eagerly.
-  :demand
+  :custom
+  (message-sendmail-envelope-from 'header "Use the value from the mail's header as the FROM field.")
+  (message-kill-buffer-on-exit t "Close the message buffer after sending its message.")
 
   ;; Non-autoloading hooks.
   :gfhook
