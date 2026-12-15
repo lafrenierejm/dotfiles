@@ -259,7 +259,7 @@ in {
     accounts = let
       signature = {
         showSignature = true;
-        text = pkgs.lib.concatStringSep [
+        text = pkgs.lib.concatStringsSep "\n" [
           "-- "
           realName
         ];
