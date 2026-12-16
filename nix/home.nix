@@ -172,6 +172,7 @@ in {
         pinact # pin external GitHub Actions
         pnpm
         prettier
+        qsv
         rust-analyzer
         terraform-docs
         terraform-ls
