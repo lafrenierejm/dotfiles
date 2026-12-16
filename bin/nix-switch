@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Apply the configuration for this host (NixOS or nix-darwin).
+# Extra arguments are passed through to `nixos-rebuild`/`darwin-rebuild`.
+set -euo pipefail
+
+flake=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+
+case "$(uname -s)" in
+Linux) rebuild=/run/current-system/sw/bin/nixos-rebuild ;;
+Darwin)
+	# Build as the invoking user first, then switch using the freshly built
+	# `darwin-rebuild`.
+	nix build -v --out-link "${flake}/result" "${flake}#darwinConfigurations.$(hostname).system"
+	rebuild=${flake}/result/sw/bin/darwin-rebuild
+	;;
+*)
+	echo "unsupported OS: $(uname -s)" >&2
+	exit 1
+	;;
+esac
+
+# `sudo` clears the environment, so `nix` (running as root) would find no
+# AWS credentials for the private S3 binary cache and stall on the EC2
+# metadata service for every request.
+# Hosts that use the cache have the credentials as an age secret.
+# Check for it as root, since the file is not readable by the invoking user.
+exec sudo sh -c '
+	creds=/run/agenix/s3-aws-credentials
+	if [ -e "$creds" ]; then
+		export AWS_SHARED_CREDENTIALS_FILE="$creds" AWS_EC2_METADATA_DISABLED=true
+	fi
+	exec "$@"
+' sh "$rebuild" switch --flake "${flake}#$(hostname)" "$@"

@@ -27,6 +27,7 @@
 !/guix/
 !/interception-tools/
 !/isync/
+!/justfile
 !/karabiner/
 !/msmtp/
 !/mutt/
