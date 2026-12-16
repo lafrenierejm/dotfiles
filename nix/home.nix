@@ -1344,8 +1344,8 @@ in {
     cosmicDir = "${config.xdg.configHome}/cosmic";
   in {
     # Keep the COSMIC desktop background a solid color, following light/dark mode.
-    # COSMIC records the mode in `is_dark`; `cosmic-bg` applies changes to its
-    # config as soon as they are written.
+    # COSMIC keeps a background config per mode (`CosmicBackground.{Dark,Light}`), so the script writes both;
+    # `cosmic-bg` applies changes as soon as they are written.
     paths.${solidBackground} = {
       Unit.Description = "Watch COSMIC's light/dark mode";
       Path.PathChanged = "${cosmicDir}/com.system76.CosmicTheme.Mode/v1/is_dark";

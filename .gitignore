@@ -52,3 +52,8 @@
 
 # Written by the `cosmic-solid-background` systemd user service.
 /cosmic/com.system76.CosmicBackground/
+/cosmic/com.system76.CosmicBackground.Dark/
+/cosmic/com.system76.CosmicBackground.Light/
+
+# Saved "Custom Dark/Light" theme bundles that COSMIC generates from the themes.
+/cosmic/com.system76.CosmicThemeBundle.*/
