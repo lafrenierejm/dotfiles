@@ -156,6 +156,10 @@ in
         mkdir -p /etc/nix
         cat ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt > ${caBundlePath}
         /usr/bin/security find-certificate -a -p /Library/Keychains/System.keychain >> ${caBundlePath} 2>/dev/null || true
+        ${lib.strings.optionalString personal ''
+          # yabai only reads yabairc at startup, so restart it to apply changes.
+          /bin/launchctl kickstart -k "gui/$(/usr/bin/id -u ${userName})/org.nixos.yabai" || true
+        ''}
       '';
       system.stateVersion = 5;
       system.primaryUser = userName;
