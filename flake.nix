@@ -21,6 +21,11 @@
       url = "github:lafrenierejm/cosmic-comp/feature";
       flake = false;
     };
+    # Fork whose `Shortcuts` serialization is sorted, for stable config diffs.
+    cosmic-settings-daemon = {
+      url = "github:lafrenierejm/cosmic-settings-daemon/sorted-shortcuts-serialization";
+      flake = false;
+    };
     darwin = {
       url = "github:lnl7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -267,6 +272,60 @@
             genAttrs cosmicNames (name: trunk.${name})
             // {
               inherit (trunk) xdg-desktop-portal-cosmic;
+            })
+          # Serialize COSMIC shortcuts in a stable order. Every package that
+          # depends on `cosmic-settings-config` from `cosmic-settings-daemon`
+          # gets that crate's `shortcuts/mod.rs` replaced in its vendored
+          # sources, which leaves `Cargo.lock` and `cargoHash` untouched.
+          (final: prev: let
+            shortcuts = "${inputs.cosmic-settings-daemon}/config/src/shortcuts/mod.rs";
+            vendored = [
+              "cosmic-app-library"
+              "cosmic-applets"
+              "cosmic-comp"
+              "cosmic-edit"
+              "cosmic-files"
+              "cosmic-greeter"
+              "cosmic-idle"
+              "cosmic-initial-setup"
+              "cosmic-launcher"
+              "cosmic-monitor"
+              "cosmic-notifications"
+              "cosmic-osd"
+              "cosmic-osk"
+              "cosmic-player"
+              "cosmic-settings"
+              "cosmic-store"
+              "cosmic-term"
+              "cosmic-viewer"
+              "cosmic-workspaces-epoch"
+            ];
+            patchVendored = pkg:
+              pkg.overrideAttrs (old: {
+                postPatch = ''
+                  ${old.postPatch or ""}
+
+                  found=0
+                  for crate in "$cargoDepsCopy"/source-git-*/cosmic-settings-config-*; do
+                    install -m644 ${shortcuts} "$crate/src/shortcuts/mod.rs"
+                    found=1
+                  done
+                  if [ "$found" = 0 ]; then
+                    echo "no vendored cosmic-settings-config to patch" >&2
+                    exit 1
+                  fi
+                '';
+              });
+          in
+            inputs.nixpkgs.lib.genAttrs vendored (name: patchVendored prev.${name})
+            // {
+              # The daemon contains the crate in-tree.
+              cosmic-settings-daemon = prev.cosmic-settings-daemon.overrideAttrs (old: {
+                postPatch = ''
+                  ${old.postPatch or ""}
+                  install -m644 ${shortcuts} config/src/shortcuts/mod.rs
+                '';
+              });
             })
           (final: prev: {
             actionlint = prev.callPackage ./nix/pkgs/actionlint.nix {};

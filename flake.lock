@@ -137,6 +137,23 @@
         "type": "github"
       }
     },
+    "cosmic-settings-daemon": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797560928,
+        "narHash": "sha256-T5CYmh5WGm1qLkS/yc/blewdRznVB1XHyDFQ0f92TYE=",
+        "owner": "lafrenierejm",
+        "repo": "cosmic-settings-daemon",
+        "rev": "df509146efc53d38336353d178f2d5b56e8cffea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lafrenierejm",
+        "ref": "sorted-shortcuts-serialization",
+        "repo": "cosmic-settings-daemon",
+        "type": "github"
+      }
+    },
     "cramt-nixconf": {
       "flake": false,
       "locked": {
@@ -1313,6 +1330,7 @@
         "bun-overlay": "bun-overlay",
         "claude-code-nix": "claude-code-nix",
         "cosmic-comp": "cosmic-comp",
+        "cosmic-settings-daemon": "cosmic-settings-daemon",
         "cramt-nixconf": "cramt-nixconf",
         "darwin": "darwin",
         "desktoppr": "desktoppr",
