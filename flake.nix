@@ -95,7 +95,7 @@
       flake = false;
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.11";
+      url = "github:lafrenierejm/home-manager/lieer_26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lieer = {

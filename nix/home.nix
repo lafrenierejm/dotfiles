@@ -300,6 +300,7 @@ in {
             enable = true;
             notmuchSetupWarning = true;
             sync.enable = true;
+            settings.credential_store = "keyring";
           };
           passwordCommand = [
             "rbw"
@@ -322,6 +323,9 @@ in {
             enable = true;
             notmuchSetupWarning = true;
             sync.enable = true;
+            settings = {
+              credential_store = "keyring";
+            };
           };
           notmuch.enable = true;
         };
