@@ -6233,6 +6233,9 @@ The package's [[https://github.com/purcell/package-lint][homepage]] describes /P
   :preface
   <<sh-script/preface>>
 
+  :mode
+  ("/yabairc\\'" . sh-mode)
+
   ;; Add the following non-autoloading hooks.
   :gfhook
   <<sh-script/gfhook>>
