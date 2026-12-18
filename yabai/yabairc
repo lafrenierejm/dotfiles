@@ -25,3 +25,7 @@ yabai -m rule --add app="System Settings" manage=off
 # Reload the scripting addition whenever Dock restarts (e.g. after a crash).
 # On macOS 27 this takes two loads; see nix/darwin.nix.
 yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa; sleep 3; sudo yabai --load-sa"
+
+# After a window closes or an app quits, focus another window if none is focused.
+yabai -m signal --add event=window_destroyed action="yabai -m query --windows --window &>/dev/null || yabai -m window --focus recent || yabai -m window --focus first"
+yabai -m signal --add event=application_terminated action="yabai -m query --windows --window &>/dev/null || yabai -m window --focus recent || yabai -m window --focus first"
