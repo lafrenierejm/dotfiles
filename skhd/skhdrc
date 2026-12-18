@@ -30,7 +30,7 @@ alt - 6 : yabai -m space --focus 6 || yabai -m space --focus recent
 alt - 7 : yabai -m space --focus 7 || yabai -m space --focus recent
 alt - 8 : yabai -m space --focus 8 || yabai -m space --focus recent
 alt - 9 : yabai -m space --focus 9 || yabai -m space --focus recent
-alt - 0 : yabai -m space --focus 0 || yabai -m space --focus recent
+alt - 0 : yabai -m space --focus 10 || yabai -m space --focus recent
 
 # Move focused container to workspace.
 ctrl + alt - m : yabai -m window --space last; yabai -m space --focus last
