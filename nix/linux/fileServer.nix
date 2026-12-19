@@ -59,7 +59,32 @@ in {
       settings.rpc-host-whitelist = concatStringsSep "," cfg.transmission.rpcHostWhitelist;
       settings.trash-original-torrent-files = true;
     };
-    systemd.services.transmission.serviceConfig.StateDirectoryMode = "775";
+    # Only let Transmission talk to the network while Tailscale is up.
+    systemd.services.transmission = {
+      # Stop with `tailscaled` and don't start before it.
+      bindsTo = ["tailscaled.service"];
+      after = ["tailscaled.service"];
+      serviceConfig = {
+        StateDirectoryMode = "775";
+        # Refuse to start until Tailscale reports it is connected.
+        ExecStartPre = let
+          waitForTailscale = pkgs.writeShellScript "wait-for-tailscale" ''
+            for _ in $(seq 60); do
+              state=$(${lib.getExe config.services.tailscale.package} status --json 2>/dev/null \
+                | ${lib.getExe pkgs.jq} -r .BackendState) || true
+              [ "$state" = Running ] && exit 0
+              sleep 1
+            done
+            echo "Tailscale is not connected; refusing to start Transmission" >&2
+            exit 1
+          '';
+        in "${waitForTailscale}";
+        # Allow only loopback (for the nginx proxy) and the Tailscale interface.
+        # If Tailscale disconnects, the exit-node routes disappear and all
+        # other traffic is dropped rather than leaving through the LAN.
+        RestrictNetworkInterfaces = ["lo" "tailscale0"];
+      };
+    };
     services.nginx.enable = true;
     services.nginx.virtualHosts.localhost.locations = {
       "/transmission" = {
