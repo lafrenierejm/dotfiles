@@ -259,15 +259,16 @@
     "emacs-icons": {
       "flake": false,
       "locked": {
-        "lastModified": 1768342854,
-        "narHash": "sha256-aQBHEW/grlVvTdrIzNGkRGIHyNxYoL+EFAQPJYaa2pI=",
-        "owner": "leaferiksen",
+        "lastModified": 1797719287,
+        "narHash": "sha256-I57wJg/G/kCh438QA0A/9U/oZZcoaUTqkcK5O06ldVc=",
+        "owner": "lafrenierejm",
         "repo": "emacs-liquid-glass-icon",
-        "rev": "1d2cba63900f1e9d67914774c38d74b19601b630",
+        "rev": "ee1a5217e275284befde36c978bae92850474539",
         "type": "github"
       },
       "original": {
-        "owner": "leaferiksen",
+        "owner": "lafrenierejm",
+        "ref": "svg",
         "repo": "emacs-liquid-glass-icon",
         "type": "github"
       }

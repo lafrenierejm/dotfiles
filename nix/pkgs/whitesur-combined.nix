@@ -5,6 +5,8 @@
   gtk3,
   hicolor-icon-theme,
   jdupes,
+  # Source of the Emacs icon that replaces WhiteSur's own.
+  emacs-icons,
 }:
 stdenvNoCC.mkDerivation {
   pname = "whitesur-combined";
@@ -50,6 +52,23 @@ stdenvNoCC.mkDerivation {
     ./icons/install.sh --dest "$out/share/icons" \
       --name WhiteSur \
       --theme default
+
+    # Replace WhiteSur's Emacs icon.  WhiteSur-light and WhiteSur-dark symlink
+    # their `apps/scalable` to WhiteSur's, so give WhiteSur-dark its own
+    # directory of symlinks before swapping in the dark variant.
+    icons="$out/share/icons"
+    install -m644 "${emacs-icons}/assets/Default.svg" "$icons/WhiteSur/apps/scalable/emacs.svg.new"
+    mv -f "$icons/WhiteSur/apps/scalable/emacs.svg.new" "$icons/WhiteSur/apps/scalable/emacs.svg"
+    dark="$icons/WhiteSur-dark/apps/scalable"
+    if [ -L "$dark" ]; then
+      target="$(readlink -f "$dark")"
+      rm "$dark"
+      mkdir "$dark"
+      cp -rs "$target"/. "$dark"/
+    fi
+    rm -f "$dark/emacs.svg" "$dark/org.gnu.emacs.svg"
+    install -m644 "${emacs-icons}/assets/Dark.svg" "$dark/emacs.svg"
+    ln -s emacs.svg "$dark/org.gnu.emacs.svg"
 
     cp -r cursors/dist/cursors "$out/share/icons/WhiteSur/cursors"
     cp -r cursors/dist/cursors_scalable "$out/share/icons/WhiteSur/cursors_scalable"

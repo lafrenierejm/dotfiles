@@ -42,7 +42,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     emacs-icons = {
-      url = "github:leaferiksen/emacs-liquid-glass-icon";
+      url = "github:lafrenierejm/emacs-liquid-glass-icon/svg";
       flake = false;
     };
     emacs-overlay = {
@@ -357,7 +357,9 @@
             yabai = prev.yabai.overrideAttrs (_old: {
               src = inputs.yabai;
             });
-            whitesur-combined = prev.callPackage ./nix/pkgs/whitesur-combined.nix {};
+            whitesur-combined = prev.callPackage ./nix/pkgs/whitesur-combined.nix {
+              inherit (inputs) emacs-icons;
+            };
           })
         ];
       in {
