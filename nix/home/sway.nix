@@ -15,7 +15,7 @@
     "8" = "DP-1";
     "9" = "DP-1";
   };
-  workspaceToDisplays = lib.attrsets.mapAttrs (workspace: display: [display]) workspaceToDisplay;
+  workspaceToDisplays = lib.attrsets.mapAttrs (_workspace: display: [display]) workspaceToDisplay;
 in {
   programs.wofi = {
     enable = true;

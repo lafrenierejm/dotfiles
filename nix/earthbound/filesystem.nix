@@ -1,4 +1,4 @@
-{config, ...}: {
+_: {
   age.secrets.luks.file = ./luks.age;
   age.secrets.zfs-hdd.file = ./zfs-hdd.age;
 

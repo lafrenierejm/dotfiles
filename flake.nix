@@ -161,10 +161,7 @@
       systems = ["x86_64-linux" "aarch64-darwin"];
       perSystem = {
         config,
-        self',
-        inputs',
         pkgs,
-        system,
         ...
       }: {
         # Per-system attributes can be defined here. The self' and inputs'
@@ -207,6 +204,10 @@
               ".*\\.gpg"
             ];
           in {
+            deadnix = {
+              enable = true;
+              settings.noUnderscore = true;
+            };
             editorconfig-checker = {
               enable = true;
               excludes = cosmicConfigFiles ++ nonplaintext;
@@ -264,7 +265,7 @@
           inputs.emacs-overlay.overlays.default
           inputs.nur.overlays.default
           # Take all COSMIC packages from trunk.
-          (final: prev: let
+          (_final: prev: let
             trunk = inputs.nixpkgs-trunk.legacyPackages.${prev.stdenv.hostPlatform.system};
             inherit (inputs.nixpkgs.lib) genAttrs hasPrefix;
             cosmicNames = builtins.filter (hasPrefix "cosmic-") (builtins.attrNames trunk);
@@ -277,7 +278,7 @@
           # depends on `cosmic-settings-config` from `cosmic-settings-daemon`
           # gets that crate's `shortcuts/mod.rs` replaced in its vendored
           # sources, which leaves `Cargo.lock` and `cargoHash` untouched.
-          (final: prev: let
+          (_final: prev: let
             shortcuts = "${inputs.cosmic-settings-daemon}/config/src/shortcuts/mod.rs";
             vendored = [
               "cosmic-app-library"
@@ -327,7 +328,7 @@
                 '';
               });
             })
-          (final: prev: {
+          (_final: prev: {
             actionlint = prev.callPackage ./nix/pkgs/actionlint.nix {};
             claude-agent-acp = prev.callPackage ./nix/pkgs/claude-agent-acp.nix {};
             cosmic-comp = prev.cosmic-comp.overrideAttrs (old: {
@@ -353,7 +354,7 @@
             # silently no-ops on macOS 27 without them). Drop once upstream
             # releases a fix. Update with `nix flake update yabai`. `version` is left alone since the branch still
             # reports 7.1.25 (needed by versionCheckHook).
-            yabai = prev.yabai.overrideAttrs (old: {
+            yabai = prev.yabai.overrideAttrs (_old: {
               src = inputs.yabai;
             });
             whitesur-combined = prev.callPackage ./nix/pkgs/whitesur-combined.nix {};
@@ -392,7 +393,7 @@
           };
         in
           builtins.mapAttrs
-          (host: values: (inputs.darwin.lib.darwinSystem {
+          (_host: values: (inputs.darwin.lib.darwinSystem {
             inherit system;
             modules = pkgs.lib.lists.flatten [
               inputs.agenix.darwinModules.default
@@ -472,7 +473,7 @@
           };
         in
           builtins.mapAttrs
-          (host: values: (inputs.nixpkgs.lib.nixosSystem {
+          (_host: values: (inputs.nixpkgs.lib.nixosSystem {
             inherit system;
             modules = pkgs.lib.lists.flatten [
               inputs.agenix.nixosModules.default

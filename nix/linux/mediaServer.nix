@@ -5,7 +5,6 @@
   ...
 }: let
   inherit (lib) mkOption types;
-  cfg = config.services.mediaServer;
   user = "media";
 in {
   options.services.mediaServer = {

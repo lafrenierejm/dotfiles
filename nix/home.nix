@@ -1077,7 +1077,7 @@ in {
         youtube-dl
         zig-mode
       ]);
-      overrides = self: super: {
+      overrides = self: _super: {
         agent-shell = self.melpaPackages.agent-shell;
         agent-shell-ediff = self.trivialBuild {
           pname = "agent-shell-ediff";
