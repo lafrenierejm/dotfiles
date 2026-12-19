@@ -5017,6 +5017,12 @@ If =aspell= is not available, disable Ispell.
 :END:
 
 ** Email
+*** Notmuch
+
+#+begin_src emacs-lisp
+(use-package notmuch)
+#+end_src
+
 *** Message
 
 #+begin_src emacs-lisp
