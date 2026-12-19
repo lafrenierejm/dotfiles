@@ -7,16 +7,16 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "claude-agent-acp";
-  version = "0.118.0";
+  version = "0.118.1";
 
   src = fetchFromGitHub {
     owner = "agentclientprotocol";
     repo = "claude-agent-acp";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-9x0GW2F3HEMYW1xIyP88/I+U+LvK4Nw+Gcvqc/T2SXo=";
+    hash = "sha256-bxn0BN0v0YM+9TVLiPJcYfMEaArLQMrthgW19q2XB/Q=";
   };
 
-  npmDepsHash = "sha256-CgWIF2wbgF6fG+MBm+YEkXv6KTSRwIh5fBbvLoZl1d0=";
+  npmDepsHash = "sha256-IbD6CibSSLDW53OGTUQ6uB+KZcuBzJhWoA4w0g3N4xY=";
 
   nativeBuildInputs = [makeWrapper];
 
