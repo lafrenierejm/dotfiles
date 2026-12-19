@@ -1,0 +1,5 @@
+{:lib com.github.seancorfield/clj-new,
+ :coord
+ {:git/tag "v1.3.415",
+  :git/sha "1361a7a2eb790fd2667aeea10a25a7407ec08259",
+  :git/url "https://github.com/seancorfield/clj-new.git"}}
