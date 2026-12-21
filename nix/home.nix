@@ -317,6 +317,7 @@ in {
           address = "joseph.lafreniere@uavionix.com";
         in {
           inherit address signature realName;
+          primary = true;
           userName = address;
           flavor = "gmail.com";
           lieer = {
