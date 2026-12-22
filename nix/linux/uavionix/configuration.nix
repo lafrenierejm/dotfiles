@@ -34,6 +34,54 @@
   in
     pkgs.lib.optional (resumeOffset != null) "resume_offset=${toString resumeOffset}";
 
+  # Hibernate when the lid is closed, unless on AC power *and* an external
+  # display is connected. logind can only key off "docked" or "external power"
+  # separately (never their conjunction), so it is told to always hibernate and
+  # `lid-dock-inhibit` holds a lid-switch inhibitor while both conditions hold.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "hibernate";
+    HandleLidSwitchExternalPower = "hibernate";
+    HandleLidSwitchDocked = "hibernate";
+  };
+  systemd.services.lid-dock-inhibit = {
+    description = "Inhibit lid-switch handling while on AC power with an external display";
+    serviceConfig.ExecStart = pkgs.lib.escapeShellArgs [
+      "${pkgs.systemd}/bin/systemd-inhibit"
+      "--what=handle-lid-switch"
+      "--who=lid-dock-inhibit"
+      "--why=AC power and external display connected"
+      "--mode=block"
+      "${pkgs.coreutils}/bin/sleep"
+      "infinity"
+    ];
+  };
+  systemd.services.lid-dock-inhibit-eval = {
+    description = "Start or stop lid-dock-inhibit based on power and displays";
+    wantedBy = ["multi-user.target"];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      ac=0
+      for f in /sys/class/power_supply/*/online; do
+        [ -r "$f" ] && [ "$(cat "$f")" = 1 ] && ac=1
+      done
+      ext=0
+      for d in /sys/class/drm/card*-*; do
+        case "$d" in *eDP*|*LVDS*|*DSI*) continue ;; esac
+        [ "$(cat "$d/status" 2>/dev/null)" = connected ] && ext=1
+      done
+      if [ "$ac" = 1 ] && [ "$ext" = 1 ]; then
+        systemctl start lid-dock-inhibit.service
+      else
+        systemctl stop lid-dock-inhibit.service
+      fi
+    '';
+    path = [pkgs.coreutils pkgs.systemd];
+  };
+  services.udev.extraRules =
+    pkgs.lib.concatMapStringsSep "\n"
+    (subsystem: ''SUBSYSTEM=="${subsystem}", ACTION=="change", TAG+="systemd", ENV{SYSTEMD_WANTS}+="lid-dock-inhibit-eval.service"'')
+    ["drm" "power_supply"];
+
   # Enable networking
   networking.networkmanager.enable = true;
 
